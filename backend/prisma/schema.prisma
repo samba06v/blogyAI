@@ -1,0 +1,257 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  role          String    @default("USER")
+  avatar        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  blogs         Blog[]
+  keywords      KeywordCluster[]
+  apiUsage      ApiUsage[]
+  projects      Project[]
+}
+
+model Project {
+  id            String    @id @default(cuid())
+  name          String
+  domain        String?
+  description   String?
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  blogs         Blog[]
+  keywords      KeywordCluster[]
+  competitors   Competitor[]
+  seoSettings   SEOSettings?
+}
+
+model KeywordCluster {
+  id              String    @id @default(cuid())
+  name            String
+  primaryKeyword  String
+  keywords        Keyword[]
+  searchIntent    String    @default("INFORMATIONAL")
+  avgVolume       Int?
+  avgDifficulty   Float?
+  avgCPC          Float?
+  projectId       String
+  project         Project   @relation(fields: [projectId], references: [id])
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  blogs           Blog[]
+}
+
+model Keyword {
+  id              String    @id @default(cuid())
+  keyword         String
+  volume          Int?
+  difficulty      Float?
+  cpc             Float?
+  trend           String? // Changed from Json? to String? for simplicity in SQLite if needed
+  serpFeatures    String? // String instead of String[] for SQLite
+  clusterId       String
+  cluster         KeywordCluster @relation(fields: [clusterId], references: [id])
+  createdAt       DateTime  @default(now())
+}
+
+model Blog {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  metaTitle       String?
+  metaDescription String?
+  content         String
+  htmlContent     String?
+  excerpt         String?
+  featuredImage   String?
+  status          String    @default("DRAFT")
+  
+  seoScore        Float?
+  readabilityScore Float?
+  keywordDensity  Float?
+  aiDetectionScore Float?
+  snippetReadiness Float?
+  
+  primaryKeyword  String?
+  secondaryKeywords String?
+  wordCount       Int?
+  
+  targetKeywords  String? 
+  internalLinks   String?
+  externalLinks   String?
+  
+  schemaMarkup    String?
+  
+  projectId       String?
+  project         Project?  @relation(fields: [projectId], references: [id])
+  userId          String?
+  user            User?     @relation(fields: [userId], references: [id])
+  clusterId       String?
+  cluster         KeywordCluster? @relation(fields: [clusterId], references: [id])
+  
+  publications    Publication[]
+  analytics       BlogAnalytics?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  publishedAt     DateTime?
+}
+
+model Publication {
+  id              String    @id @default(cuid())
+  platform        String
+  platformPostId  String?
+  url             String?
+  status          String    @default("PENDING")
+  publishedAt     DateTime?
+  metrics         String?
+  blogId          String
+  blog            Blog      @relation(fields: [blogId], references: [id])
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model SEOSettings {
+  id              String    @id @default(cuid())
+  projectId       String    @unique
+  project         Project   @relation(fields: [projectId], references: [id])
+  
+  targetCountry   String    @default("IN")
+  targetLanguage  String    @default("en")
+  brandName       String?
+  brandKeywords   String?
+  competitors     String?
+  
+  minWordCount    Int       @default(1500)
+  maxWordCount    Int       @default(3000)
+  targetReadability String  @default("8th-grade")
+  
+  maxInternalLinks Int      @default(5)
+  maxExternalLinks Int      @default(3)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Competitor {
+  id              String    @id @default(cuid())
+  domain          String
+  name            String?
+  projectId       String
+  project         Project   @relation(fields: [projectId], references: [id])
+  
+  domainAuthority Float?
+  organicTraffic  Int?
+  topKeywords     String?
+  contentGaps     String?
+  
+  analyzedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model BlogAnalytics {
+  id              String    @id @default(cuid())
+  blogId          String    @unique
+  blog            Blog      @relation(fields: [blogId], references: [id])
+  
+  pageViews       Int       @default(0)
+  uniqueVisitors  Int       @default(0)
+  avgTimeOnPage   Float?
+  bounceRate      Float?
+  
+  organicTraffic  Int       @default(0)
+  rankingKeywords String?
+  backlinks       Int       @default(0)
+  
+  shares          Int       @default(0)
+  comments        Int       @default(0)
+  
+  ctaClicks       Int       @default(0)
+  conversions     Int       @default(0)
+  
+  updatedAt       DateTime  @updatedAt
+}
+
+model SERPSnapshot {
+  id              String    @id @default(cuid())
+  keyword         String
+  country         String    @default("IN")
+  device          String    @default("desktop")
+  
+  organicResults  String
+  featuredSnippet String?
+  peopleAlsoAsk   String?
+  relatedSearches String?
+  
+  ourRank         Int?
+  ourUrl          String?
+  
+  capturedAt      DateTime  @default(now())
+  
+  @@index([keyword, country, device])
+}
+
+model PromptTemplate {
+  id              String    @id @default(cuid())
+  name            String
+  category        String
+  template        String
+  variables       String?
+  description     String?
+  isActive        Boolean   @default(true)
+  
+  usageCount      Int       @default(0)
+  avgSeoScore     Float?
+  avgReadability  Float?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model ApiUsage {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  
+  endpoint        String
+  tokens          Int
+  cost            Float?
+  model           String?
+  
+  createdAt       DateTime  @default(now())
+}
+
+model ContentQueue {
+  id              String    @id @default(cuid())
+  type            String
+  payload         String
+  status          String    @default("PENDING")
+  priority        Int       @default(5)
+  attempts        Int       @default(0)
+  maxAttempts     Int       @default(3)
+  error           String?
+  result          String?
+  
+  scheduledFor    DateTime?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+}
