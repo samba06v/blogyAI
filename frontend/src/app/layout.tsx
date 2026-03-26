@@ -14,17 +14,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const isHomePage = pathname === '/';
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body className={inter.className} style={{ margin: 0, padding: 0, background: isHomePage ? '#050810' : undefined }}>
         <Providers>
           {isHomePage ? (
             <>{children}</>
           ) : (
-            <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+            <div className="flex h-screen bg-gray-50">
               <Sidebar />
               <div className="flex-1 flex flex-col overflow-hidden">
                 <Header />
-                <main className="flex-1 overflow-y-auto p-6">
+                <main className="flex-1 overflow-y-auto p-6 bg-white">
                   {children}
                 </main>
               </div>

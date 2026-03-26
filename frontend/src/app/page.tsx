@@ -560,7 +560,7 @@ export default function LandingPage() {
 
           <div className="hero-badge">
             <span className="badge-dot" />
-            Powered by Claude AI · Built for BizMark'26
+            Built for BizMark'26
           </div>
 
           <h1 className="hero-title">

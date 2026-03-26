@@ -22,7 +22,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-gray-500 mt-1">Welcome back! Here's your content performance overview.</p>
         </div>
         <Button className="gap-2"><RefreshCw className="w-4 h-4" /> Refresh Data</Button>
